@@ -1,399 +1,149 @@
-# R-GWO-BiLSTM: Robust Grey Wolf Optimisation-Based Bidirectional LSTM for Fall Detection
-A robust Grey Wolf Optimisation-based Bidirectional LSTM framework for wearable sensor-based fall detection, incorporating subject-independent evaluation, multi-seed hyperparameter selection, and validation-based classification threshold optimisation.
+# R-GWO-BiLSTM: Refined Grey Wolf Optimisation for Wearable Fall Detection
 
+Research implementation accompanying the manuscript **An IoT-Oriented Metaheuristic-Optimized BiLSTM Framework for Fall Detection with Applications to Elderly and Disabled People**.
 
-# Overview
-The proposed **Refined Grey Wolf Optimisation-based Bidirectional Long Short-Term Memory (R-GWO-BiLSTM)** framework integrates metaheuristic optimisation with deep temporal learning to identify falls from wearable inertial sensor measurements.
-The framework evaluates:
+## Overview
 
-- Fall detection and activities of daily living (ADL) classification.
-- Grey Wolf Optimisation (GWO) for BiLSTM hyperparameter selection.
-- Multi-seed evaluation of candidate configurations to assess training stability.
-- Subject-independent training, validation, and testing.
-- Validation-based classification threshold optimisation.
-- Classification performance and computational efficiency.
+R-GWO-BiLSTM combines bidirectional temporal learning with Grey Wolf Optimisation (GWO), multi-seed candidate selection and validation-based decision threshold calibration. The framework distinguishes falls from activities of daily living (ADLs) using six-channel wearable inertial measurements.
 
-The study uses the MobiFall v2.0 dataset, containing accelerometer and gyroscope measurements collected during fall events and daily activities.
+The refinement concerns model configuration and operating-point selection; it does not introduce a new GWO position-update rule. The intended application is fall monitoring for elderly and disabled people. The experiments use controlled recordings and do not establish clinical validity or real-world wearable deployment performance.
 
-# IoT-Enabled Fall Detection Framework
-The proposed architecture considers an IoT-enabled monitoring environment in which wearable inertial sensors acquire body-motion measurements. The sensor data are processed and analysed using the proposed R-GWO-BiLSTM framework to distinguish falls from normal activities.
+## IoT-Oriented System Architecture
 
-The architecture includes wearable sensing, data acquisition, preprocessing, temporal feature learning, GWO-based model selection, activity classification, and potential fall-alert generation.
+The conceptual architecture integrates wearable sensing, data acquisition, preprocessing, temporal classification and potential remote fall notification. Sensing and communication components illustrate intended integration rather than a physically deployed system.
 
 <p align="center">
-<img src="https://github.com/shahid3167/R-GWO-BiLSTM-Fall-Detection/blob/main/Results/SystemModel.png" width="900" height="700">
+  <img src="Results/SystemModel.png" width="850" alt="Conceptual IoT-oriented fall detection system">
+</p>
 
-<p align="left">
-System model of the proposed IoT-Enabled GWO-BiLSTM Framework for fall detection and activity monitoring.
+## Datasets and Evaluation
 
-# Features
-- **IoT-enabled sensing architecture:** Supports a wearable sensor-based monitoring framework for elderly and disabled individuals.
-- **Bidirectional temporal modelling:** Employs BiLSTM layers to learn motion patterns from accelerometer and gyroscope sequences.
-- **Metaheuristic optimisation:** Uses GWO to explore candidate model configurations.
-- **Validation-based fitness evaluation:** Minimises the fitness function defined as one minus validation average precision.
-- **Multi-seed model evaluation:** Examines the stability of leading candidate configurations across repeated training runs.
-- S**ubject-independent evaluation:** Separates participants across training, validation, and test partitions.
-- **Threshold refinement:** Selects the classification threshold using validation Matthews Correlation Coefficient (MCC).
-- **Computational assessment:** Evaluates parameter count, floating-point operations, model size, and inference latency.
+| Characteristic | MobiFall v2.0 | SisFall |
+|:---|:---|:---|
+| Participants | 24 | 38 |
+| Sensor inputs | Accelerometer and gyroscope | Selected accelerometer and gyroscope |
+| Processed sampling frequency | 100 Hz | 100 Hz |
+| Observation window | 2 seconds | 2 seconds |
+| Model input | 200 × 6 | 200 × 6 |
+| Evaluation | Subject-independent holdout and five-fold validation | Independent retraining and subject-independent holdout |
 
-#  Dataset
-The framework is evaluated using MobiFall v2.0, a wearable inertial-sensor dataset containing recordings of falls and activities of daily living.
+The original MobiFall holdout uses 16 training, four validation and four test participants. SisFall includes 23 younger and 15 older participants. The MobiFall-selected configuration is retrained on SisFall without transferring fitted weights or conducting a new GWO search.
 
+Dataset sources:
+- MobiFall: [Original dataset publication](https://doi.org/10.1109/BIBE.2013.6701629) and [extended dataset publication](https://doi.org/10.4018/IJMSTR.2014010103).
+- SisFall: [Original dataset publication](https://doi.org/10.3390/s17010198).
 
-## Dataset
+## Implementation Notebooks
 
-The proposed R-GWO-BiLSTM framework is evaluated using the **MobiFall v2.0 dataset**, containing accelerometer and gyroscope measurements recorded during falls and activities of daily living (ADLs).
+The repository includes the original implementation and three additional experimental notebooks.
 
-| Dataset Characteristic | Description |
-|:-----------------------|:------------|
-| Dataset | MobiFall v2.0 |
-| Participants | 24 |
-| Total Recordings | 630 |
-| ADL Recordings | 342 |
-| Fall Recordings | 288 |
-| Sensor Modalities | Accelerometer and Gyroscope |
-| Input Channels | 6 |
-| Sampling Frequency | 100 Hz |
-| Observation Window | 2 seconds |
-| Input Dimensions | 200 × 6 |
-| Evaluation Strategy | Subject-Independent |
+| Notebook | Purpose |
+|:---|:---|
+| `GWO_BiLSTM.ipynb` | Original MobiFall preprocessing, GWO search, candidate refinement, training and evaluation |
+| `GWO_BiLSTM_SiSFALL.ipynb` | Independent SisFall retraining and evaluation |
+| `R_GWO_BiLSTM_Optimization_and_Ablation.ipynb` | Matched-budget optimizer comparisons and controlled ablation experiments |
+| `R_GWO_BiLSTM_IoT_Deployment_and_Computational_Efficiency.ipynb` | CPU benchmarking, resource analysis and deployment-oriented assessment |
 
-### Subject-Independent Data Partitioning
-
-| Data Partition | Participants |
-|:---------------|------------:|
-| Training | 16 |
-| Validation | 4 |
-| Testing | 4 |
-| **Total** | **24** |
-
-
-
-
-## Repository Structure
-
-```text
-R-GWO-BiLSTM-Fall-Detection/
-│
-├── notebooks/
-│   └── R_GWO_BiLSTM.ipynb
-│
-├── data/
-│   └── README.md
-│
-├── results/
-│   ├── figures/
-│   ├── classification/
-│   ├── optimization/
-│   └── computational/
-│
-├── README.md
-├── requirements.txt
-└── LICENSE
-```
+See the [repository file listing](https://github.com/shahid3167/R-GWO-BiLSTM-Fall-Detection) for notebook locations and the accompanying PDF plots.
 
 ## Methodology
 
-The proposed **Refined Grey Wolf Optimisation-based Bidirectional Long Short-Term Memory (R-GWO-BiLSTM)** framework combines metaheuristic optimisation with deep temporal feature learning for wearable sensor-based fall detection.
-
-The experimental workflow consists of the following stages:
-
-### 1. Data Preprocessing
-
-Accelerometer and gyroscope recordings from the MobiFall v2.0 dataset are processed to prepare the input sequences for model training and evaluation.
-
-The preprocessing procedure includes:
-
-- Loading accelerometer and gyroscope measurements.
-- Resampling sensor measurements to a frequency of 100 Hz.
-- Segmenting the recordings into two-second observation windows.
-- Preparing six-channel inertial sensor sequences.
-- Normalising the input features using training-derived parameters.
-
-Each observation window contains **200 time samples and six sensor channels**, producing an input dimension of **200 × 6**.
-
-### 2. Subject-Independent Data Partitioning
-
-A subject-independent evaluation strategy is adopted to reduce participant-level information leakage and assess model generalisation to previously unseen individuals.
-
-The dataset is divided into three independent partitions:
-
-- **Training:** 16 participants.
-- **Validation:** 4 participants.
-- **Testing:** 4 participants.
-
-Participants assigned to one partition are excluded from the remaining partitions.
-
-### 3. BiLSTM Architecture
-
-The proposed framework employs a Bidirectional Long Short-Term Memory (BiLSTM) network to capture temporal dependencies in accelerometer and gyroscope measurements.
-
-The architecture incorporates:
-
-- A first BiLSTM layer with 69 units per direction.
-- A second BiLSTM layer with 22 units per direction.
-- A fully connected layer containing 32 neurons.
-- A sigmoid output layer for binary fall classification.
-
-The selected architecture contains **71,761 trainable parameters**.
-
-### 4. Grey Wolf Optimisation
-
-Grey Wolf Optimisation (GWO) is employed to identify suitable BiLSTM hyperparameter configurations through a population-based search process.
-
-The optimisation mechanism incorporates:
-
-- Initialisation of candidate hyperparameter configurations.
-- Fitness evaluation using validation average precision.
-- Selection of alpha, beta, and delta search agents.
-- Adaptive encircling and candidate position updates.
-- Iterative exploration and exploitation of the search space.
-- Selection of the best-performing configuration.
-
-The fitness function is defined as:
-
-**J(λ) = 1 − AP(validation)(λ)**
-
-where **λ** represents a candidate hyperparameter configuration and **AP(validation)** denotes average precision evaluated on the validation dataset.
-
-The optimisation seeks to minimise the fitness function while maintaining a clear separation between model development and final testing.
+1. Synchronise and resample inertial measurements, construct two-second windows and normalise using training-derived parameters.
+2. Separate participants across training, validation and testing partitions.
+3. Search BiLSTM hyperparameters using conventional GWO with 10 agents and 15 iterations. The fitness objective is `J(λ) = 1 − PR-AUC(validation)(λ)`, using Keras PR-AUC rather than average precision.
+4. Re-evaluate the five leading candidates using seeds 42, 52 and 62. Select the highest mean validation PR-AUC, with lower sample standard deviation as the tie-breaker.
+5. Train the selected configuration and select the decision threshold by maximising validation Matthews correlation coefficient (MCC).
+6. Lock the threshold before evaluating unseen test participants.
 
 <p align="center">
-<img src="https://github.com/shahid3167/R-GWO-BiLSTM-Fall-Detection/blob/main/Results/GWO.png" width="900" height="700">
+  <img src="Results/GWO.png" width="850" alt="Grey Wolf Optimizer search mechanism">
+</p>
 
-<p align="left">
-Hierarchical search and optimization mechanism of the Grey Wolf Optimizer (GWO) with adaptive position updates and fitness-based selection.
+### Selected Model Configuration
 
-### 5. Multi-Seed Evaluation
+| Parameter | Value |
+|:---|:---|
+| First BiLSTM layer | 62 units per direction |
+| Second BiLSTM layer | 17 units per direction |
+| Dropout | 0.425933 |
+| Learning rate | Approximately 0.00054327 |
+| Batch size | 64 |
+| Output activation | Sigmoid |
+| Trainable parameters | 54,689 |
 
-Leading configurations identified through GWO are evaluated across multiple random training seeds.
+## Experimental Results
 
-This procedure is intended to:
+### Subject-Independent Holdout Performance
 
-- Assess the stability of candidate configurations.
-- Reduce dependence on a single training outcome.
-- Examine variability caused by random initialisation.
-- Support more reliable model selection.
+| Metric | MobiFall v2.0 | SisFall |
+|:---|---:|---:|
+| Accuracy | 99.16% | 99.81% |
+| Precision | 100.00% | 100.00% |
+| Sensitivity | 66.67% | 95.47% |
+| Specificity | 100.00% | 100.00% |
+| F1-score | 80.00% | 97.68% |
+| Decision threshold | 0.92 | 0.69 |
 
-### 6. Classification Threshold Optimisation
+The MobiFall holdout contains 16 missed fall windows and no false positives. High accuracy should therefore be interpreted alongside fall sensitivity.
 
-The classification threshold is selected exclusively using validation data.
+### Five-Fold Subject-Level Validation on MobiFall
 
-The optimal threshold is determined by maximising the **Matthews Correlation Coefficient (MCC)** over a set of candidate thresholds.
+| Metric | Mean ± standard deviation |
+|:---|---:|
+| Accuracy | 97.15 ± 1.90% |
+| Sensitivity | 88.75 ± 8.57% |
+| F1-score | 69.39 ± 16.30% |
 
-After selection, the threshold is fixed and applied to the held-out test dataset without further adjustment.
+### Optimisation and Ablation
 
-### 7. Model Evaluation
-
-The final R-GWO-BiLSTM model is evaluated using the independent test partition.
-
-Classification performance is assessed using:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Specificity
-- ROC-AUC
-- PR-AUC
-- Confusion matrix
-
-Computational efficiency is also examined through parameter count, FLOPs, model size, and inference latency.
-
----
-
-## How to Run
-
-### Requirements
-
-The framework is developed in Python and uses deep-learning, machine-learning, and numerical computing libraries.
-
-Install the required dependencies using:
-
-```bash
-pip install -r requirements.txt
-```
-
-### Dataset Preparation
-
-Obtain the MobiFall v2.0 dataset from its authorised source and place the required files in the `data/` directory.
-
-The dataset must be organised according to the paths expected by the preprocessing scripts or experimental notebook.
-
-### Run the Experimental Notebook
-
-Open the Jupyter notebook:
-
-```text
-notebooks/R_GWO_BiLSTM.ipynb
-```
-
-Execute the notebook cells sequentially to perform data preprocessing, subject-independent partitioning, GWO optimisation, model training, threshold selection, and final evaluation.
-
-### Run the Python Implementation
-
-If the modular Python package is included and configured, the framework can be executed using:
-
-```bash
-python -m src.rgwo_bilstm.main
-```
-
-**Note:** The commands and file paths should be checked against the final repository implementation.
-
----
-
-## Results
-
-The proposed R-GWO-BiLSTM framework is evaluated in terms of fall identification performance and computational efficiency.
-
-### Classification Performance
-
-| Evaluation Metric | R-GWO-BiLSTM |
-|:------------------|-------------:|
-| Accuracy | 99.16% |
-| Precision | 99.70% |
-| Recall | 99.68% |
-| F1-score | 99.00% |
-| Specificity | 99.63% |
-
-**Note:** The reported F1-score should be verified against the final simulation results and the averaging method used.
+Controlled experiments examine GWO against random search and particle swarm optimisation under a matched candidate-evaluation budget, multi-seed candidate selection, and decision threshold calibration. The results identify trade-offs rather than uniform superiority across metrics.
 
 ### Computational Efficiency
 
-| Computational Metric | R-GWO-BiLSTM |
-|:---------------------|-------------:|
-| Trainable Parameters | 71,761 |
-| FLOPs | 16.62 MFLOPs |
-| Inference Latency | 0.4049 ms |
-| Model Size | 0.287 MB |
+| Metric | R-GWO-BiLSTM |
+|:---|---:|
+| Trainable parameters | 54,689 |
+| Affine MACs per window | 10.582 million |
+| Parameter reduction relative to baseline | 31.37% |
+| Affine MAC reduction relative to baseline | 31.12% |
+| Float32 parameter storage | 0.218756 MB |
+| Keras checkpoint archive | 0.720266 MB |
+| Historical batch-amortised inference | 0.4049 ms/window |
+| Median cloud CPU single-window inference | 25.36 ms |
+| Median local CPU processing | 24.97 ms |
 
-The reported inference latency was measured in an offline computing environment rather than on a deployed wearable or edge device.
-
-The computational analysis considers the balance between classification performance, model complexity, storage requirements, and inference efficiency.
-
-Detailed experimental results and comparisons with existing fall-detection techniques are presented in the associated research manuscript.
-
----
-
-## Example Output
-
-An illustrative execution of the framework produces the following sequence:
-
-```text
-R-GWO-BiLSTM Framework Running...
-
-Loading MobiFall v2.0 dataset...
-Preprocessing accelerometer and gyroscope data...
-Generating temporal observation windows...
-Creating subject-independent data partitions...
-Initializing BiLSTM architecture...
-Running Grey Wolf Optimisation...
-Evaluating candidate hyperparameter configurations...
-Performing multi-seed evaluation...
-Selecting validation-based classification threshold...
-Evaluating the final model on the test dataset...
-Calculating classification performance...
-Analysing computational complexity...
-
-Experiment completed.
-```
-
-*This output is illustrative and may differ from the actual notebook or Python implementation.*
-
----
+Affine MACs are not a complete FLOP count. Historical batch-amortised timing and single-window CPU timing describe different measurement protocols. Neither establishes wearable-device latency or fall-onset-to-alert time.
 
 ## Figures and Experimental Outputs
 
-The `results/` directory is intended to contain the figures and experimental outputs generated during the study.
+The repository includes PDF plots accompanying the manuscript, covering classification performance, participant-level evaluation, optimisation and ablation, multi-seed assessment and computational efficiency. The PDF format preserves publication-quality graphics.
 
-### System Architecture
+## Reproducing the Experiments
 
-- IoT-enabled fall-detection system architecture.
-- Wearable sensor data acquisition and processing workflow.
-- Proposed R-GWO-BiLSTM framework architecture.
+1. Clone the repository using `git clone https://github.com/shahid3167/R-GWO-BiLSTM-Fall-Detection.git`.
+2. Obtain the datasets from their authorised sources and follow their usage conditions.
+3. Open the relevant notebook in Google Colab or Jupyter.
+4. Review the notebook environment setup and configure dataset and output paths for your environment.
+5. Execute the cells sequentially, beginning with the original MobiFall implementation and retaining any artifacts required by the additional notebooks.
 
-### Optimisation Results
+The original training environment used Python 3.13.15, TensorFlow 2.20.0 and an NVIDIA Tesla T4 GPU. The deployment-oriented benchmark used a separately documented cloud CPU configuration. Consult each notebook for its dependencies, seeds and execution settings.
 
-- GWO hierarchical search mechanism.
-- Hyperparameter optimisation results.
-- Candidate configuration evaluation.
-- Multi-seed training stability analysis.
+## Limitations
 
-### Classification Results
-
-- Training and validation accuracy curves.
-- Training and validation loss curves.
-- Confusion matrix.
-- Receiver Operating Characteristic (ROC) curve.
-- Precision–Recall (PR) curve.
-- Classification performance comparisons.
-
-### Computational Analysis
-
-- Trainable parameter analysis.
-- FLOPs estimation.
-- Model size comparison.
-- Inference latency comparison.
-
-The corresponding figures and result files can be organised within the `results/` directory.
-
----
-
-## Data Availability
-
-The experiments are conducted using the MobiFall v2.0 dataset.
-
-Users should obtain the dataset from its authorised source and comply with the applicable access, citation, and redistribution conditions.
-
-
----
+The datasets primarily contain simulated falls, and the independent test cohorts are limited. SisFall provides some older-adult coverage, but neither dataset establishes performance in a dedicated disability cohort. Offline window classification and cloud CPU benchmarking do not demonstrate continuous real-world wearable monitoring, energy efficiency or wireless alert delivery.
 
 ## Citation
 
-If you use this work, please cite the associated research manuscript:
+Abdulrahman A. Alzahrani, Shahid Hussain and Sahbi Boubaker. **An IoT-Oriented Metaheuristic-Optimized BiLSTM Framework for Fall Detection with Applications to Elderly and Disabled People.** Manuscript prepared for *Scientific Reports*.
 
-**"An IoT-Enabled Metaheuristic-Optimized BiLSTM Framework for Fall Detection in Elderly and Disabled People."**
-
-**Authors:**
-
-- Abdulrahman A. Alzahrani
-- Shahid Hussain
-- Sahbi Boubaker
-
-The complete bibliographic citation, publication details, and DOI will be provided when available.
-
----
+Publication details and DOI will be added when available.
 
 ## Authors
 
-**Abdulrahman A. Alzahrani**
-Assistant Professor
-Department of Information System and Technology, 
-College of Computer Science and Engineering, 
-University of Jeddah, Jeddah, Saudi Arabia
-Email: aasalzahrani1@uj.edu.sa
+- **Abdulrahman A. Alzahrani**, University of Jeddah and King Salman Center for Disability Research, Saudi Arabia. Email: aasalzahrani1@uj.edu.sa
+- **Shahid Hussain**, Atlantic Technological University (ATU), Galway, Ireland. Email: shahid.hussain@atu.ie
+- **Sahbi Boubaker**, University of Jeddah, Saudi Arabia. Email: sboubaker@uj.edu.sa
 
-**Shahid Hussain**  
-Assistant Professor in Data Analytics  
-Atlantic Technological University (ATU), Galway, Ireland  
-Email: shahid.hussain@atu.ie
+## License and Data Availability
 
-**Sahbi Boubaker**  
-Professor  
-Department of Computer and Network Engineering  
-College of Computer Science and Engineering  
-University of Jeddah, Saudi Arabia  
-Email: sboubaker@uj.edu.sa
-
-For questions, feedback, or research collaboration, please contact the authors.
-
----
-
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-The MobiFall dataset is not distributed with this repository and remains subject to its original licensing and usage conditions.
-
-
+The implementation is licensed under the MIT License as stated in the repository's existing README. See [LICENSE](LICENSE) for details. The datasets remain subject to their original access, citation and redistribution conditions.
